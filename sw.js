@@ -1,5 +1,5 @@
 /* 장혁민의부대찌개 알바·계약 관리 – 서비스 워커 */
-const CACHE_NAME = 'budae-alba-pwa-v1';
+const CACHE_NAME = 'budae-alba-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',

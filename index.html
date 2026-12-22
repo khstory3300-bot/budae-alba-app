@@ -361,6 +361,7 @@
     .wrap { padding: 0; max-width: 100%; gap: 8px; }
     .tabs, .actions, .sig-clear, .toast, #attSection, .install-wrap, #lockScreen, .header-actions, .no-print { display: none !important; }
     #contractSection { display: flex !important; }
+    body.role-worker #contractSection, body.role-worker .actions { display: none !important; }
     .card { padding: 12px; border-radius: 0; break-inside: avoid; }
     .field input, .field select { background: transparent; border-bottom: 1px solid #999; border-radius: 0; padding: 4px 2px; min-height: 28px; }
     .day-chip:not(.on) { display: none; }
@@ -399,7 +400,7 @@
 <div class="wrap hidden" id="appWrap">
   <header class="top">
     <div>
-      <h1>장혁민의부대찌개 알바·계약 관리</h1>
+      <h1 id="appTitle">장혁민의부대찌개 알바·계약 관리</h1>
       <p id="todayText">용인SK하이닉스점 · 자동 저장</p>
     </div>
     <div class="header-actions">
@@ -724,12 +725,18 @@
   document.getElementById('todayText').textContent = `용인SK하이닉스점 · ${formatDateWithDay(todayStr)}`;
   document.getElementById('addDate').value = todayStr;
 
+  // 로그인 모드 ('admin' | 'worker'). 직원 모드에서는 출퇴근 화면만 연다.
+  let role = sessionStorage.getItem('budae_role') || null;
+  function isAdmin() { return role === 'admin'; }
+
   // 탭 전환
   const tabBtns = document.querySelectorAll('.tab-btn');
   const attSec = document.getElementById('attSection');
   const conSec = document.getElementById('contractSection');
   const conActions = document.getElementById('contractActions');
   function setTab(name) {
+    // 직원 모드에서는 출퇴근 외의 화면(계약서)으로 절대 전환하지 않는다.
+    if (!isAdmin() && name !== 'att') return;
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     if (name === 'att') {
       attSec.classList.remove('hidden');
@@ -745,12 +752,13 @@
     sessionStorage.setItem('budae_tab', name);
   }
   tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
-  setTab(sessionStorage.getItem('budae_tab') || 'att');
+  // 관리자로 로그인했을 때만 마지막 탭을 복원한다. 직원 모드는 항상 출퇴근 화면.
+  setTab(isAdmin() ? (sessionStorage.getItem('budae_tab') || 'att') : 'att');
 
   // 비밀번호는 소스에 적지 않고, 입력값의 SHA-256 해시로만 대조합니다.
   const PIN_SALT = 'budae-alba-pin:';
   const PIN_HASH_ADMIN = '01f94c1ab64318e7aae8fd66bed3715b12d9228f900258ac59c60198d1b56cd5';
-  const PIN_HASH_WORKER = '2c3f7612df0368aba805bf9da71c2166e02e486288c507625148412ede66f21d';
+  const PIN_HASH_WORKER = 'bd32cd1a5558b49a7500cab683a713efa4b8ea2d1e59d4af4d1427c00d700e53';
 
   // crypto.subtle 을 못 쓰는 환경(보안 컨텍스트가 아닐 때)을 위한 SHA-256 대체 구현
   function sha256HexFallback(str) {
@@ -815,24 +823,38 @@
     return null;
   }
 
-  let role = sessionStorage.getItem('budae_role') || null;
   const modeBadge = document.getElementById('modeBadge');
   const currentRoleText = document.getElementById('currentRoleText');
   const adminSettingsCard = document.getElementById('adminSettingsCard');
   const attTitle = document.getElementById('attTitle');
   const lockScreen = document.getElementById('lockScreen');
   const appWrap = document.getElementById('appWrap');
+  const appTitle = document.getElementById('appTitle');
+  const mainTabs = document.getElementById('mainTabs');
+  const pinCard = document.getElementById('pinCard');
   function applyRole() {
-    if (role === 'admin') {
+    const admin = isAdmin();
+    document.body.classList.toggle('role-admin', admin);
+    document.body.classList.toggle('role-worker', !admin);
+    // 직원 모드에서는 탭 바·모드 전환·관리자 설정·계약서를 화면과 조작 모두에서 막는다.
+    mainTabs.classList.toggle('hidden', !admin);
+    pinCard.classList.toggle('hidden', !admin);
+    modeBadge.classList.toggle('hidden', !admin);
+    adminSettingsCard.classList.toggle('hidden', !admin);
+    conSec.inert = !admin;
+    conActions.inert = !admin;
+    if (admin) {
+      appTitle.textContent = '장혁민의부대찌개 알바·계약 관리';
       modeBadge.textContent = '관리자 모드';
       currentRoleText.textContent = '관리자';
-      adminSettingsCard.classList.remove('hidden');
       attTitle.textContent = '출퇴근 승인 (양나경)';
     } else {
-      modeBadge.textContent = '직원 모드';
+      appTitle.textContent = '출퇴근 관리';
       currentRoleText.textContent = '양나경';
-      adminSettingsCard.classList.add('hidden');
       attTitle.textContent = '내 출퇴근 현황 (양나경)';
+      conSec.classList.add('hidden');
+      conActions.classList.add('hidden');
+      setTab('att');
     }
     renderRecords();
   }
@@ -844,6 +866,7 @@
   function lockApp() {
     role = null;
     sessionStorage.removeItem('budae_role');
+    document.body.classList.remove('role-admin', 'role-worker');
     ['pinInput', 'lockPin'].forEach((id) => { document.getElementById(id).value = ''; });
     appWrap.classList.add('hidden');
     lockScreen.classList.remove('hidden');
@@ -895,10 +918,12 @@
   if (localStorage.getItem('att_schedule')) attScheduleInput.value = localStorage.getItem('att_schedule');
 
   attWageInput.addEventListener('input', () => {
+    if (!isAdmin()) return;
     localStorage.setItem('att_wage', attWageInput.value);
     renderRecords();
   });
   attScheduleInput.addEventListener('input', () => {
+    if (!isAdmin()) return;
     localStorage.setItem('att_schedule', attScheduleInput.value);
   });
 
@@ -953,7 +978,7 @@
         </div>
       `;
 
-      if (role === 'admin') {
+      if (isAdmin()) {
         const acts = document.createElement('div');
         acts.className = 'row-actions';
         const btnEdit = document.createElement('button');
@@ -1092,6 +1117,7 @@
   loadDays();
   dayChips.forEach(chip => {
     chip.addEventListener('click', () => {
+      if (!isAdmin()) return;
       chip.classList.toggle('on');
       saveDays();
     });
@@ -1106,6 +1132,7 @@
       el.value = todayStr;
     }
     const handler = () => {
+      if (!isAdmin()) return;
       localStorage.setItem(key, el.value);
       updateLabels();
       if (key === 'c_dailyHours') {
@@ -1124,6 +1151,7 @@
 
   // 계약서 <-> 출퇴근 시급/일정 양방향 연동
   document.getElementById('syncToAttBtn').addEventListener('click', () => {
+    if (!isAdmin()) return;
     const w = hourlyWage.value || '13000';
     const days = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day).join('·');
     const wt = document.getElementById('workTime').value;
@@ -1135,6 +1163,7 @@
     showToast('계약서 시급·일정을 출퇴근에 반영했어요');
   });
   document.getElementById('pullFromContractBtn').addEventListener('click', () => {
+    if (!isAdmin()) return;
     const w = hourlyWage.value || '13000';
     const days = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day).join('·');
     const wt = document.getElementById('workTime').value;
@@ -1174,6 +1203,7 @@
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     }
     canvas.addEventListener('pointerdown', (e) => {
+      if (!isAdmin()) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
       drawing = true;
@@ -1188,6 +1218,7 @@
       ctx.stroke();
     });
     function endDraw() {
+      if (!isAdmin()) return;
       if (!drawing) return;
       drawing = false;
       try {
@@ -1210,15 +1241,16 @@
   const clearWorker = setupPad('sigWorker', 'c_sig_worker');
   updateSignStatus();
 
-  document.querySelector('[data-clear="owner"]').addEventListener('click', () => { clearOwner(); showToast('사업주 서명 지움'); });
-  document.querySelector('[data-clear="worker"]').addEventListener('click', () => { clearWorker(); showToast('근로자 서명 지움'); });
+  document.querySelector('[data-clear="owner"]').addEventListener('click', () => { if (!isAdmin()) return; clearOwner(); showToast('사업주 서명 지움'); });
+  document.querySelector('[data-clear="worker"]').addEventListener('click', () => { if (!isAdmin()) return; clearWorker(); showToast('근로자 서명 지움'); });
   document.getElementById('approveBtn').addEventListener('click', () => {
+    if (!isAdmin()) return;
     const next = localStorage.getItem('c_approved') === '1' ? '0' : '1';
     localStorage.setItem('c_approved', next);
     updateSignStatus();
     showToast(next === '1' ? '최종 승인 완료!' : '승인 해제됨');
   });
-  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('printBtn').addEventListener('click', () => { if (!isAdmin()) return; window.print(); });
 
   function wrapLines(ctx, text, maxWidth) {
     const words = text.split('');
@@ -1247,6 +1279,7 @@
   }
 
   document.getElementById('kakaoBtn').addEventListener('click', async () => {
+    if (!isAdmin()) return;
     inputs.forEach(el => localStorage.setItem(el.dataset.key, el.value));
     const v = id => (document.getElementById(id).value || '').trim();
     const days = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day).join('·') || '미지정';
@@ -1337,6 +1370,7 @@
   let resetArmed = false, resetTimer = null;
   const resetBtn = document.getElementById('resetBtn');
   resetBtn.addEventListener('click', () => {
+    if (!isAdmin()) return;
     if (!resetArmed) {
       resetArmed = true; resetBtn.textContent = '한번 더';
       clearTimeout(resetTimer);
