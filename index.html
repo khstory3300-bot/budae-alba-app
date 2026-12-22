@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>부대찌개 알바·계약 관리</title>
+<meta name="description" content="장혁민의부대찌개 용인SK하이닉스점 출퇴근·급여 관리 및 전자 근로계약서">
+<meta name="theme-color" content="#B91C1C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="부대찌개 알바">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --amber: #B45309;
+    --red: #B91C1C;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  header.top {
+    padding: 8px 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header.top p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--card);
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .tab-btn {
+    appearance: none;
+    border: none;
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tab-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .tab-btn:active { transform: scale(0.97); }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .sub-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin: 2px 0 -4px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .stat-val {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .grid.two { grid-template-columns: 1fr 1fr; }
+    .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .field input, .field select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: box-shadow 120ms ease-out;
+  }
+  .field input:focus, .field select:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .field input::placeholder { color: var(--faint); }
+  .days-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .day-chip {
+    appearance: none;
+    border: none;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .day-chip.on {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .row-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .row-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+  }
+  .badge.pending { color: var(--amber); }
+  .badge.approved { color: var(--green); }
+  .badge.rejected { color: var(--red); }
+  .row-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    appearance: none;
+    border: none;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--card);
+    color: var(--text);
+  }
+  .mini-btn.ok { background: var(--key); color: var(--on-key); }
+  .mini-btn.no { color: var(--red); }
+  .btn {
+    appearance: none;
+    border: none;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 14px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary { background: var(--key); color: var(--on-key); }
+  .btn.secondary { background: var(--fill); color: var(--text); }
+  .btn.danger { background: var(--fill); color: var(--red); }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 14px;
+  }
+  .kv-row span:first-child { color: var(--quiet); flex-shrink: 0; }
+  .kv-row span:last-child { font-weight: 600; text-align: right; }
+  .clause-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .note {
+    font-size: 13px;
+    color: var(--quiet);
+    background: var(--fill);
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.5;
+  }
+  .sig-box { display: flex; flex-direction: column; gap: 8px; }
+  .sig-head { display: flex; justify-content: space-between; align-items: center; }
+  .sig-head span { font-size: 14px; font-weight: 600; }
+  .sig-clear {
+    appearance: none; border: none; background: var(--fill); color: var(--quiet);
+    font: inherit; font-size: 12px; font-weight: 600; padding: 8px 12px;
+    min-height: 36px; border-radius: 999px; cursor: pointer;
+  }
+  canvas.sig-pad {
+    width: 100%; height: 130px; background: var(--fill);
+    border-radius: 12px; touch-action: none; display: block; cursor: crosshair;
+  }
+  .actions {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--ground); display: flex; justify-content: center; z-index: 20;
+  }
+  .actions-inner { width: 100%; max-width: 720px; display: flex; gap: 8px; }
+  .actions-inner .btn { flex: 1; }
+  .actions-inner .btn.primary { flex: 1.5; }
+  .actions-inner .btn.danger { flex: 0 0 auto; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-16px);
+    background: var(--key); color: var(--on-key); padding: 10px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity 150ms ease-out, transform 150ms ease-out; z-index: 30;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* 잠금 화면 · 홈 화면 설치 안내 */
+  .lock-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .lock-card { width: 100%; max-width: 420px; gap: 14px; }
+  .lock-card h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+  .install-wrap { max-width: 720px; margin: 0 auto; padding: 12px 16px 0; }
+  .install-wrap .card { padding: 14px 16px; gap: 10px; }
+  .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  @media print {
+    :root { --ground: #FFF; --card: #FFF; --fill: #F5F5F5; --text: #000; --quiet: #333; --key: #000; }
+    body { background: #FFF; }
+    .wrap { padding: 0; max-width: 100%; gap: 8px; }
+    .tabs, .actions, .sig-clear, .toast, #attSection, .install-wrap, #lockScreen, .header-actions, .no-print { display: none !important; }
+    #contractSection { display: flex !important; }
+    .card { padding: 12px; border-radius: 0; break-inside: avoid; }
+    .field input, .field select { background: transparent; border-bottom: 1px solid #999; border-radius: 0; padding: 4px 2px; min-height: 28px; }
+    .day-chip:not(.on) { display: none; }
+    .day-chip.on { background: transparent; color: #000; border: 1px solid #666; min-height: 26px; min-width: 32px; padding: 2px 8px; font-size: 12px; }
+    canvas.sig-pad { background: #FAFAFA; border: 1px solid #CCC; height: 90px; }
+  }
+</style>
+</head>
+<body>
+<div class="toast" id="toast">저장됨</div>
+
+<div class="install-wrap">
+  <section class="card install-card hidden" id="installCard">
+    <div class="row-top">
+      <h2>홈 화면에 앱 설치</h2>
+      <button type="button" class="sig-clear" id="installDismissBtn">닫기</button>
+    </div>
+    <p class="note" id="installHint" style="margin:0;"></p>
+    <button type="button" class="btn primary hidden" id="installBtn">홈 화면에 앱 설치</button>
+  </section>
+</div>
+
+<div class="lock-screen" id="lockScreen">
+  <section class="card lock-card">
+    <h1>장혁민의부대찌개<br>알바·계약 관리</h1>
+    <p class="note" style="margin:0;">관리자와 직원이 같은 비밀번호 입력창을 사용합니다.</p>
+    <div class="field">
+      <label for="lockPin">비밀번호 4자리</label>
+      <input id="lockPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호 4자리 입력">
+    </div>
+    <button type="button" class="btn primary" id="lockBtn">입장하기</button>
+    <button type="button" class="mini-btn" id="lockInstallBtn" style="min-height:44px;">홈 화면에 추가하는 방법</button>
+  </section>
+</div>
+
+<div class="wrap hidden" id="appWrap">
+  <header class="top">
+    <div>
+      <h1>장혁민의부대찌개 알바·계약 관리</h1>
+      <p id="todayText">용인SK하이닉스점 · 자동 저장</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="mini-btn no-print" id="installHelpBtn">앱 설치</button>
+      <span class="badge" id="modeBadge">관리자 모드</span>
+      <button type="button" class="mini-btn no-print" id="lockBtn2">잠금</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="mainTabs">
+    <button type="button" class="tab-btn active" data-tab="att">출퇴근·급여</button>
+    <button type="button" class="tab-btn" data-tab="contract">전자 근로계약서</button>
+  </nav>
+
+  <!-- 출퇴근·급여 탭 -->
+  <div id="attSection" style="display:flex;flex-direction:column;gap:12px;">
+    <section class="card" id="pinCard">
+      <div class="row-top">
+        <h2>비밀번호로 모드 전환</h2>
+        <span class="badge" id="currentRoleText">관리자</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div class="field" style="flex:1;">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리 입력" aria-label="비밀번호 4자리">
+        </div>
+        <button type="button" class="btn primary" id="pinBtn" style="flex:0 0 96px;">전환</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-top">
+        <h2 id="attTitle">출퇴근 승인 (양나경)</h2>
+        <span class="badge" id="syncedWageBadge">시급 13,000원</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">승인대기</span>
+          <span class="stat-val" id="pendingCount">0</span>
+          <span class="stat-sub">건</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">승인 급여</span>
+          <span class="stat-val" id="approvedPay">0원</span>
+          <span class="stat-sub" id="approvedDays">승인 근무 0일</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 직원 출퇴근 입력 (직원 모드 또는 관리자 추가용) -->
+    <section class="card" id="workerPunchCard">
+      <h2>출퇴근 기록 추가</h2>
+      <div class="grid three">
+        <div class="field">
+          <label for="addDate">근무일</label>
+          <input id="addDate" type="date">
+        </div>
+        <div class="field">
+          <label for="addIn">출근</label>
+          <input id="addIn" type="time" value="11:00">
+        </div>
+        <div class="field">
+          <label for="addOut">퇴근</label>
+          <input id="addOut" type="time" value="14:00">
+        </div>
+      </div>
+      <button type="button" class="btn primary" id="addRecordBtn">근무 기록 저장 (승인대기)</button>
+    </section>
+
+    <!-- 관리자 급여·일정 설정 -->
+    <section class="card" id="adminSettingsCard">
+      <div class="row-top">
+        <h2>급여·근무 일정 설정</h2>
+        <button type="button" class="mini-btn ok" id="pullFromContractBtn">계약서 조건 불러오기</button>
+      </div>
+      <div class="grid two">
+        <div class="field">
+          <label for="attWage">적용 시급 (원)</label>
+          <input id="attWage" type="number" step="10" value="13000">
+        </div>
+        <div class="field">
+          <label for="attSchedule">기본 근무 일정 안내</label>
+          <input id="attSchedule" type="text" value="월·화·수·목·금 오전 10시30분 ~ 오후 1시30분 (토요일 사업주 요청 시 출근)">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>양나경 출퇴근 내역</h2>
+      <div id="recordsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+  </div>
+
+  <!-- 전자 근로계약서 탭 -->
+  <div id="contractSection" class="hidden" style="flex-direction:column;gap:12px;">
+    <section class="card">
+      <div class="row-top">
+        <h2>계약서 상태 및 연동</h2>
+        <span class="badge" id="signStatus">작성 중</span>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="mini-btn ok" id="syncToAttBtn">계약 시급·요일을 출퇴근에 반영</button>
+      </div>
+      <p class="note" style="margin:0;">페이싸인(PaySign) 카카오톡 전자서명 발송은 피클(Pickle) 앱 채팅에서 요청할 수 있어요. 이 화면에서는 계약서 내용을 입력하고 PDF·이미지로 저장할 수 있습니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>제1조 근로계약 당사자</h2>
+      <div class="sub-label">사용자(사업주)</div>
+      <div class="grid two">
+        <div class="field">
+          <label for="bizName">사업장명</label>
+          <input id="bizName" type="text" data-key="c_bizName" value="장혁민의부대찌개 용인SK하이닉스점">
+        </div>
+        <div class="field">
+          <label for="bizRegNo">사업자등록번호</label>
+          <input id="bizRegNo" type="text" data-key="c_bizRegNo" value="795-32-01700">
+        </div>
+        <div class="field">
+          <label for="ownerName">사업주 성명</label>
+          <input id="ownerName" type="text" data-key="c_ownerName" value="강희연">
+        </div>
+        <div class="field">
+          <label for="ownerPhone">매장 연락처</label>
+          <input id="ownerPhone" type="text" data-key="c_ownerPhone" value="031-339-3327">
+        </div>
+      </div>
+      <div class="field">
+        <label for="bizAddr">사업장 주소</label>
+        <input id="bizAddr" type="text" data-key="c_bizAddr" value="경기 용인시 처인구 원삼면 보개원삼로1737번길 48, 1동 1층 102호 (죽능리 607-1)">
+      </div>
+
+      <div class="sub-label">근로자</div>
+      <div class="grid two">
+        <div class="field">
+          <label for="workerName">성명</label>
+          <input id="workerName" type="text" data-key="c_workerName" value="양나경" placeholder="근로자 성명">
+        </div>
+        <div class="field">
+          <label for="workerBirth">생년월일</label>
+          <input id="workerBirth" type="text" data-key="c_workerBirth" placeholder="예: 1998-05-12">
+        </div>
+        <div class="field">
+          <label for="workerPhone">연락처</label>
+          <input id="workerPhone" type="tel" data-key="c_workerPhone" placeholder="010-0000-0000">
+        </div>
+        <div class="field">
+          <label for="workerAddr">주소</label>
+          <input id="workerAddr" type="text" data-key="c_workerAddr" placeholder="현 거주지 주소">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>제2조 계약 기간 및 수습</h2>
+      <div class="grid three">
+        <div class="field">
+          <label for="termType">계약 구분</label>
+          <select id="termType" data-key="c_termType">
+            <option value="기간의 정함 없음">기간의 정함 없음</option>
+            <option value="기간의 정함 있음">기간의 정함 있음</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="startDate">계약 시작일</label>
+          <input id="startDate" type="date" data-key="c_startDate" value="2026-12-08">
+        </div>
+        <div class="field">
+          <label for="endDate">계약 종료일</label>
+          <input id="endDate" type="date" data-key="c_endDate">
+        </div>
+      </div>
+      <div class="field">
+        <label for="probation">수습기간</label>
+        <select id="probation" data-key="c_probation">
+          <option value="없음">없음</option>
+          <option value="1개월 (업무 숙련도 평가 후 본 채용)">1개월 (업무 숙련도 평가 후 본 채용)</option>
+          <option value="3개월 (관계 법령 준수)">3개월 (관계 법령 준수)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>제3조 근무조건</h2>
+      <div class="field">
+        <label>근무 요일 (월~금 · 토요일은 사업주 요청 시 출근 · 일요일 정기휴무)</label>
+        <div class="days-row" id="daysRow">
+          <button type="button" class="day-chip on" data-day="월">월</button>
+          <button type="button" class="day-chip on" data-day="화">화</button>
+          <button type="button" class="day-chip on" data-day="수">수</button>
+          <button type="button" class="day-chip on" data-day="목">목</button>
+          <button type="button" class="day-chip on" data-day="금">금</button>
+          <button type="button" class="day-chip" data-day="토">토</button>
+          <button type="button" class="day-chip" data-day="일">일</button>
+        </div>
+      </div>
+      <div class="grid two">
+        <div class="field">
+          <label for="workTime">근무시간</label>
+          <input id="workTime" type="text" data-key="c_workTime" value="오전 10시30분 ~ 오후 1시30분">
+        </div>
+        <div class="field">
+          <label for="breakTime">휴게시간</label>
+          <input id="breakTime" type="text" data-key="c_breakTime" value="없음 (4시간 미만 근무)">
+        </div>
+        <div class="field">
+          <label for="dailyHours">1일 실제 근로시간</label>
+          <input id="dailyHours" type="number" step="0.5" min="0" data-key="c_dailyHours" value="3">
+        </div>
+        <div class="field">
+          <label for="weeklyHours">주 근로시간</label>
+          <input id="weeklyHours" type="number" step="0.5" min="0" data-key="c_weeklyHours" value="15">
+        </div>
+      </div>
+      <div class="note">※ 토요일은 사업주 요청 시 사전 협의하여 출근하며, 매장 운영 사정에 따라 사전 합의로 근무시간·요일을 조정할 수 있다.<br>※ 휴게시간 없음 (4시간 미만 근무) · 2026-12-18 변경 시간 적용 (1일 3시간, 주 15시간)</div>
+    </section>
+
+    <section class="card">
+      <h2>제4조 임금</h2>
+      <div class="grid two">
+        <div class="field">
+          <label for="hourlyWage">시급 (원, 2026년 최저 10,320원)</label>
+          <input id="hourlyWage" type="number" min="0" step="10" data-key="c_hourlyWage" value="13000">
+        </div>
+        <div class="field">
+          <label for="payDay">임금 지급일 (매월 며칠, 휴일 시 전일)</label>
+          <input id="payDay" type="number" min="1" max="31" data-key="c_payDay" value="5" placeholder="예: 5">
+        </div>
+      </div>
+      <div class="kv-row"><span>예상 주급(기본급)</span><span id="weeklyPayCalc">195,000원</span></div>
+      <div class="kv-row"><span>예상 월평균 기본급 (4.35주)</span><span id="monthlyPayCalc">848,250원</span></div>
+      <div class="kv-row"><span>주휴수당</span><span>주 15시간 이상 개근 시 법정 지급</span></div>
+      <div class="kv-row"><span>지급방법</span><span>근로자 본인 명의 계좌이체</span></div>
+    </section>
+
+    <section class="card">
+      <h2>제5조 담당 업무 및 제6조 매장 수칙</h2>
+      <ol class="clause-list">
+        <li><strong>담당 업무:</strong> 홀 서빙·고객 응대, 테이블 정리·청소, 주방 보조·식기 세척, 식자재 정리 및 매장 운영 보조</li>
+        <li><strong>보건증 제출:</strong> 식품위생법에 따라 건강진단결과서(보건증)를 근무 시작 전 또는 입사 후 7일 이내 제출 및 갱신</li>
+        <li><strong>퇴사 사전 통보:</strong> 퇴사 희망 시 최소 14일(2주) 전 사전 통보</li>
+        <li><strong>비품 반납·비밀유지:</strong> 퇴사 시 유니폼·열쇠 등 비품 반납, 매장 매출·레시피·고객/직원 정보 비밀유지</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>제7조 기타 및 전자서명</h2>
+      <ol class="clause-list">
+        <li>사회보험 및 근로소득세는 관계 법령에 따르며, 명시되지 않은 사항은 근로기준법을 따른다.</li>
+        <li>쌍방이 내용을 확인·동의하고 계약서 2부를 작성하여 각 1부씩 보관한다.</li>
+      </ol>
+      <div class="field">
+        <label for="contractDate">계약일</label>
+        <input id="contractDate" type="date" data-key="c_contractDate" value="2026-12-08">
+      </div>
+      <div class="grid two">
+        <div class="sig-box">
+          <div class="sig-head">
+            <span>사업주 서명 · <em id="ownerLabel" style="font-style:normal;color:var(--quiet);">강희연</em></span>
+            <button type="button" class="sig-clear" data-clear="owner">지우기</button>
+          </div>
+          <canvas class="sig-pad" id="sigOwner"></canvas>
+        </div>
+        <div class="sig-box">
+          <div class="sig-head">
+            <span>근로자 서명 · <em id="workerLabel" style="font-style:normal;color:var(--quiet);">미입력</em></span>
+            <button type="button" class="sig-clear" data-clear="worker">지우기</button>
+          </div>
+          <canvas class="sig-pad" id="sigWorker"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note no-print" style="margin:4px 4px 0;">입력한 내용은 이 기기의 브라우저(localStorage)에만 자동 저장됩니다. 다른 기기와는 자동으로 동기화되지 않아요.</p>
+</div>
+
+<div class="actions hidden" id="contractActions">
+  <div class="actions-inner">
+    <button type="button" class="btn danger" id="resetBtn">초기화</button>
+    <button type="button" class="btn secondary" id="approveBtn">사장님 승인</button>
+    <button type="button" class="btn secondary" id="printBtn">PDF</button>
+    <button type="button" class="btn primary" id="kakaoBtn">카톡 보내기</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  function formatDateWithDay(dateStr) {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d.getTime())) return dateStr;
+    return `${dateStr} (${WEEKDAYS[d.getDay()]})`;
+  }
+  function calcMinutes(tIn, tOut) {
+    if (!tIn || !tOut) return 0;
+    const [h1, m1] = tIn.split(':').map(Number);
+    const [h2, m2] = tOut.split(':').map(Number);
+    const diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+    return diff > 0 ? diff : 0;
+  }
+  function formatMinutes(mins) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${h}시간 ${m}분`;
+  }
+
+  // 오늘 날짜
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  document.getElementById('todayText').textContent = `용인SK하이닉스점 · ${formatDateWithDay(todayStr)}`;
+  document.getElementById('addDate').value = todayStr;
+
+  // 탭 전환
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const attSec = document.getElementById('attSection');
+  const conSec = document.getElementById('contractSection');
+  const conActions = document.getElementById('contractActions');
+  function setTab(name) {
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    if (name === 'att') {
+      attSec.classList.remove('hidden');
+      conSec.classList.add('hidden');
+      conActions.classList.add('hidden');
+    } else {
+      attSec.classList.add('hidden');
+      conSec.classList.remove('hidden');
+      conSec.style.display = 'flex';
+      conActions.classList.remove('hidden');
+      window.dispatchEvent(new Event('resize'));
+    }
+    sessionStorage.setItem('budae_tab', name);
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  setTab(sessionStorage.getItem('budae_tab') || 'att');
+
+  // 비밀번호는 소스에 적지 않고, 입력값의 SHA-256 해시로만 대조합니다.
+  const PIN_SALT = 'budae-alba-pin:';
+  const PIN_HASH_ADMIN = '01f94c1ab64318e7aae8fd66bed3715b12d9228f900258ac59c60198d1b56cd5';
+  const PIN_HASH_WORKER = '2c3f7612df0368aba805bf9da71c2166e02e486288c507625148412ede66f21d';
+
+  // crypto.subtle 을 못 쓰는 환경(보안 컨텍스트가 아닐 때)을 위한 SHA-256 대체 구현
+  function sha256HexFallback(str) {
+    function rotr(x, n) { return ((x >> BigInt(n)) | (x << BigInt(32 - n))) & 0xffffffffn; }
+    const K = [
+      0x428a2f98n, 0x71374491n, 0xb5c0fbcfn, 0xe9b5dba5n, 0x3956c25bn, 0x59f111f1n, 0x923f82a4n, 0xab1c5ed5n,
+      0xd807aa98n, 0x12835b01n, 0x243185ben, 0x550c7dc3n, 0x72be5d74n, 0x80deb1fen, 0x9bdc06a7n, 0xc19bf174n,
+      0xe49b69c1n, 0xefbe4786n, 0x0fc19dc6n, 0x240ca1ccn, 0x2de92c6fn, 0x4a7484aan, 0x5cb0a9dcn, 0x76f988dan,
+      0x983e5152n, 0xa831c66dn, 0xb00327c8n, 0xbf597fc7n, 0xc6e00bf3n, 0xd5a79147n, 0x06ca6351n, 0x14292967n,
+      0x27b70a85n, 0x2e1b2138n, 0x4d2c6dfcn, 0x53380d13n, 0x650a7354n, 0x766a0abbn, 0x81c2c92en, 0x92722c85n,
+      0xa2bfe8a1n, 0xa81a664bn, 0xc24b8b70n, 0xc76c51a3n, 0xd192e819n, 0xd6990624n, 0xf40e3585n, 0x106aa070n,
+      0x19a4c116n, 0x1e376c08n, 0x2748774cn, 0x34b0bcb5n, 0x391c0cb3n, 0x4ed8aa4an, 0x5b9cca4fn, 0x682e6ff3n,
+      0x748f82een, 0x78a5636fn, 0x84c87814n, 0x8cc70208n, 0x90befffan, 0xa4506cebn, 0xbef9a3f7n, 0xc67178f2n
+    ];
+    const H = [0x6a09e667n, 0xbb67ae85n, 0x3c6ef372n, 0xa54ff53an, 0x510e527fn, 0x9b05688cn, 0x1f83d9abn, 0x5be0cd19n];
+    const M = 0xffffffffn;
+    const bytes = Array.from(new TextEncoder().encode(str));
+    const bitLen = BigInt(bytes.length) * 8n;
+    bytes.push(0x80);
+    while (bytes.length % 64 !== 56) bytes.push(0);
+    for (let i = 7; i >= 0; i--) bytes.push(Number((bitLen >> BigInt(i * 8)) & 0xffn));
+    for (let off = 0; off < bytes.length; off += 64) {
+      const w = [];
+      for (let i = 0; i < 16; i++) {
+        w[i] = BigInt((((bytes[off + i * 4] << 24) | (bytes[off + i * 4 + 1] << 16) | (bytes[off + i * 4 + 2] << 8) | bytes[off + i * 4 + 3]) >>> 0));
+      }
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3n);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10n);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) & M;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) & M;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) & M;
+        h = g; g = f; f = e; e = (d + t1) & M;
+        d = c; c = b; b = a; a = (t1 + t2) & M;
+      }
+      H[0] = (H[0] + a) & M; H[1] = (H[1] + b) & M; H[2] = (H[2] + c) & M; H[3] = (H[3] + d) & M;
+      H[4] = (H[4] + e) & M; H[5] = (H[5] + f) & M; H[6] = (H[6] + g) & M; H[7] = (H[7] + h) & M;
+    }
+    return H.map((x) => x.toString(16).padStart(8, '0')).join('');
+  }
+
+  async function sha256Hex(str) {
+    if (window.crypto && window.crypto.subtle) {
+      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    return sha256HexFallback(str);
+  }
+
+  async function verifyPin(pin) {
+    if (!/^\d{4}$/.test(pin)) return null;
+    const h = await sha256Hex(PIN_SALT + pin);
+    if (h === PIN_HASH_ADMIN) return 'admin';
+    if (h === PIN_HASH_WORKER) return 'worker';
+    return null;
+  }
+
+  let role = sessionStorage.getItem('budae_role') || null;
+  const modeBadge = document.getElementById('modeBadge');
+  const currentRoleText = document.getElementById('currentRoleText');
+  const adminSettingsCard = document.getElementById('adminSettingsCard');
+  const attTitle = document.getElementById('attTitle');
+  const lockScreen = document.getElementById('lockScreen');
+  const appWrap = document.getElementById('appWrap');
+  function applyRole() {
+    if (role === 'admin') {
+      modeBadge.textContent = '관리자 모드';
+      currentRoleText.textContent = '관리자';
+      adminSettingsCard.classList.remove('hidden');
+      attTitle.textContent = '출퇴근 승인 (양나경)';
+    } else {
+      modeBadge.textContent = '직원 모드';
+      currentRoleText.textContent = '양나경';
+      adminSettingsCard.classList.add('hidden');
+      attTitle.textContent = '내 출퇴근 현황 (양나경)';
+    }
+    renderRecords();
+  }
+  function showApp() {
+    lockScreen.classList.add('hidden');
+    appWrap.classList.remove('hidden');
+    applyRole();
+  }
+  function lockApp() {
+    role = null;
+    sessionStorage.removeItem('budae_role');
+    ['pinInput', 'lockPin'].forEach((id) => { document.getElementById(id).value = ''; });
+    appWrap.classList.add('hidden');
+    lockScreen.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+  async function tryUnlock(pin, inputEl) {
+    if (!pin) { showToast('비밀번호를 입력해 주세요'); return; }
+    const next = await verifyPin(pin);
+    if (!next) { showToast('비밀번호를 확인해 주세요'); return; }
+    role = next;
+    sessionStorage.setItem('budae_role', role);
+    inputEl.value = '';
+    showApp();
+    showToast(next === 'admin' ? '관리자 모드' : '직원 모드 (양나경)');
+  }
+  document.getElementById('pinBtn').addEventListener('click', () => {
+    tryUnlock(document.getElementById('pinInput').value.trim(), document.getElementById('pinInput'));
+  });
+  document.getElementById('pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('pinBtn').click(); });
+  document.getElementById('lockBtn').addEventListener('click', () => {
+    tryUnlock(document.getElementById('lockPin').value.trim(), document.getElementById('lockPin'));
+  });
+  document.getElementById('lockPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('lockBtn').click(); });
+  document.getElementById('lockBtn2').addEventListener('click', lockApp);
+
+  // 출퇴근 데이터: 승인된 기본 기록 7건 (반려된 중복 2건 제외)
+  const DEFAULT_RECORDS = [
+    { id: 'r7', date: '2026-12-22', inTime: '10:30', outTime: '14:30', status: 'approved', note: '1시간 추가근무' },
+    { id: 'r6', date: '2026-12-18', inTime: '10:30', outTime: '13:30', status: 'approved', note: '변경 시간 적용' },
+    { id: 'r5', date: '2026-12-16', inTime: '11:00', outTime: '14:00', status: 'approved' },
+    { id: 'r4', date: '2026-12-15', inTime: '11:00', outTime: '14:00', status: 'approved' },
+    { id: 'r1', date: '2026-12-11', inTime: '11:00', outTime: '14:00', status: 'approved' },
+    { id: 'r2', date: '2026-12-09', inTime: '11:00', outTime: '14:00', status: 'approved' },
+    { id: 'r3', date: '2026-12-08', inTime: '11:00', outTime: '14:00', status: 'approved' }
+  ];
+  function getRecords() {
+    const raw = localStorage.getItem('att_records');
+    if (!raw) return DEFAULT_RECORDS;
+    try { return JSON.parse(raw); } catch (e) { return DEFAULT_RECORDS; }
+  }
+  function saveRecords(list) {
+    list.sort((a, b) => b.date.localeCompare(a.date));
+    localStorage.setItem('att_records', JSON.stringify(list));
+  }
+
+  const attWageInput = document.getElementById('attWage');
+  const attScheduleInput = document.getElementById('attSchedule');
+  if (localStorage.getItem('att_wage')) attWageInput.value = localStorage.getItem('att_wage');
+  if (localStorage.getItem('att_schedule')) attScheduleInput.value = localStorage.getItem('att_schedule');
+
+  attWageInput.addEventListener('input', () => {
+    localStorage.setItem('att_wage', attWageInput.value);
+    renderRecords();
+  });
+  attScheduleInput.addEventListener('input', () => {
+    localStorage.setItem('att_schedule', attScheduleInput.value);
+  });
+
+  document.getElementById('addRecordBtn').addEventListener('click', () => {
+    const date = document.getElementById('addDate').value;
+    const inTime = document.getElementById('addIn').value;
+    const outTime = document.getElementById('addOut').value;
+    if (!date || !inTime || !outTime) { showToast('날짜와 시간을 입력하세요'); return; }
+    const list = getRecords();
+    list.unshift({ id: 'r_' + Date.now(), date, inTime, outTime, status: 'pending' });
+    saveRecords(list);
+    renderRecords();
+    showToast('근무 기록이 추가됐어요');
+  });
+
+  function renderRecords() {
+    const list = getRecords();
+    const wage = parseInt(attWageInput.value || '13000', 10) || 0;
+    document.getElementById('syncedWageBadge').textContent = `시급 ${wage.toLocaleString('ko-KR')}원`;
+
+    let pending = 0;
+    let approvedDays = 0;
+    let approvedPay = 0;
+
+    list.forEach(r => {
+      if (r.status === 'pending') pending++;
+      if (r.status === 'approved') {
+        approvedDays++;
+        const mins = calcMinutes(r.inTime, r.outTime);
+        approvedPay += Math.round((mins / 60) * wage);
+      }
+    });
+
+    document.getElementById('pendingCount').textContent = String(pending);
+    document.getElementById('approvedPay').textContent = approvedPay.toLocaleString('ko-KR') + '원';
+    document.getElementById('approvedDays').textContent = `승인 근무 ${approvedDays}일`;
+
+    const container = document.getElementById('recordsList');
+    container.innerHTML = '';
+    list.forEach(r => {
+      const mins = calcMinutes(r.inTime, r.outTime);
+      const item = document.createElement('div');
+      item.className = 'row-item';
+
+      const statusLabel = r.status === 'approved' ? '승인완료' : r.status === 'rejected' ? '반려' : '승인대기';
+      const statusClass = r.status === 'approved' ? 'approved' : r.status === 'rejected' ? 'rejected' : 'pending';
+
+      item.innerHTML = `
+        <div class="row-top">
+          <span class="row-title">${formatDateWithDay(r.date)} · ${r.inTime}~${r.outTime}${r.note ? ` <span style="font-size:12px;color:var(--amber);font-weight:600;">(${r.note})</span>` : ''}</span>
+          <span class="badge ${statusClass}">${statusLabel} · ${formatMinutes(mins)}</span>
+        </div>
+      `;
+
+      if (role === 'admin') {
+        const acts = document.createElement('div');
+        acts.className = 'row-actions';
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'mini-btn';
+        btnEdit.textContent = '시간 수정';
+        btnEdit.addEventListener('click', () => {
+          const existing = item.querySelector('.inline-edit');
+          if (existing) { existing.remove(); return; }
+          const editBox = document.createElement('div');
+          editBox.className = 'inline-edit';
+          editBox.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;';
+          editBox.innerHTML = `
+            <input type="time" value="${r.inTime}" style="min-height:38px;padding:6px 10px;border-radius:10px;border:none;background:var(--card);color:var(--text);font:inherit;font-size:14px;">
+            <span style="color:var(--quiet);">~</span>
+            <input type="time" value="${r.outTime}" style="min-height:38px;padding:6px 10px;border-radius:10px;border:none;background:var(--card);color:var(--text);font:inherit;font-size:14px;">
+            <button type="button" class="mini-btn ok">저장</button>
+          `;
+          const ins = editBox.querySelectorAll('input');
+          editBox.querySelector('button').addEventListener('click', () => {
+            const newIn = ins[0].value;
+            const newOut = ins[1].value;
+            if (!newIn || !newOut) return;
+            const cur = getRecords();
+            const idx = cur.findIndex(x => x.id === r.id);
+            if (idx >= 0) {
+              cur[idx].inTime = newIn;
+              cur[idx].outTime = newOut;
+              cur[idx].status = 'pending';
+              saveRecords(cur);
+              renderRecords();
+              showToast('수정 후 승인대기로 변경됨');
+            }
+          });
+          item.appendChild(editBox);
+        });
+
+        const btnReject = document.createElement('button');
+        btnReject.type = 'button';
+        btnReject.className = 'mini-btn no';
+        btnReject.textContent = '반려';
+        btnReject.addEventListener('click', () => {
+          const cur = getRecords();
+          const idx = cur.findIndex(x => x.id === r.id);
+          if (idx >= 0) { cur[idx].status = 'rejected'; saveRecords(cur); renderRecords(); }
+        });
+
+        const btnOk = document.createElement('button');
+        btnOk.type = 'button';
+        btnOk.className = 'mini-btn ok';
+        btnOk.textContent = '승인';
+        btnOk.addEventListener('click', () => {
+          const cur = getRecords();
+          const idx = cur.findIndex(x => x.id === r.id);
+          if (idx >= 0) { cur[idx].status = 'approved'; saveRecords(cur); renderRecords(); showToast('승인 완료'); }
+        });
+
+        acts.appendChild(btnEdit);
+        acts.appendChild(btnReject);
+        acts.appendChild(btnOk);
+        item.appendChild(acts);
+      }
+
+      container.appendChild(item);
+    });
+  }
+
+  // 계약서 로직
+  const inputs = document.querySelectorAll('[data-key]');
+  const ownerInput = document.getElementById('ownerName');
+  const workerInput = document.getElementById('workerName');
+  const ownerLabel = document.getElementById('ownerLabel');
+  const workerLabel = document.getElementById('workerLabel');
+  const hourlyWage = document.getElementById('hourlyWage');
+  const dailyHours = document.getElementById('dailyHours');
+  const weeklyHours = document.getElementById('weeklyHours');
+  const weeklyPayCalc = document.getElementById('weeklyPayCalc');
+  const monthlyPayCalc = document.getElementById('monthlyPayCalc');
+  const signStatus = document.getElementById('signStatus');
+
+  function updatePay() {
+    const w = parseFloat(hourlyWage.value) || 0;
+    const h = parseFloat(weeklyHours.value) || 0;
+    const week = Math.round(w * h);
+    const month = Math.round(week * 4.35);
+    weeklyPayCalc.textContent = week.toLocaleString('ko-KR') + '원';
+    monthlyPayCalc.textContent = month.toLocaleString('ko-KR') + '원';
+  }
+  function updateLabels() {
+    ownerLabel.textContent = ownerInput.value.trim() || '미입력';
+    workerLabel.textContent = workerInput.value.trim() || '미입력';
+  }
+  function updateSignStatus() {
+    const hasOwner = !!localStorage.getItem('c_sig_owner');
+    const hasWorker = !!localStorage.getItem('c_sig_worker');
+    const isApproved = localStorage.getItem('c_approved') === '1';
+    const approveBtn = document.getElementById('approveBtn');
+    approveBtn.textContent = isApproved ? '승인 완료됨' : '사장님 승인';
+    approveBtn.style.opacity = isApproved ? '0.75' : '1';
+
+    if (isApproved) {
+      signStatus.textContent = '최종 승인 완료';
+      signStatus.className = 'badge approved';
+    } else if (hasOwner && hasWorker) {
+      signStatus.textContent = '쌍방 서명 완료';
+      signStatus.className = 'badge approved';
+    } else if (hasOwner || hasWorker) {
+      signStatus.textContent = hasOwner ? '사업주 서명 완료' : '근로자 서명 완료';
+      signStatus.className = 'badge pending';
+    } else {
+      signStatus.textContent = '작성 중';
+      signStatus.className = 'badge';
+    }
+  }
+
+  const dayChips = document.querySelectorAll('.day-chip');
+  function loadDays() {
+    const saved = localStorage.getItem('c_days');
+    if (saved) {
+      try {
+        const arr = JSON.parse(saved);
+        dayChips.forEach(c => c.classList.toggle('on', arr.includes(c.dataset.day)));
+      } catch (e) {}
+    }
+  }
+  function saveDays() {
+    const on = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day);
+    localStorage.setItem('c_days', JSON.stringify(on));
+    const dh = parseFloat(dailyHours.value) || 0;
+    if (dh > 0) {
+      weeklyHours.value = (on.length * dh).toString();
+      localStorage.setItem('c_weeklyHours', weeklyHours.value);
+      updatePay();
+    }
+  }
+  loadDays();
+  dayChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('on');
+      saveDays();
+    });
+  });
+
+  inputs.forEach(el => {
+    const key = el.dataset.key;
+    const saved = localStorage.getItem(key);
+    if (saved !== null) {
+      el.value = saved;
+    } else if (key === 'c_contractDate' && !el.value) {
+      el.value = todayStr;
+    }
+    const handler = () => {
+      localStorage.setItem(key, el.value);
+      updateLabels();
+      if (key === 'c_dailyHours') {
+        const onCount = Array.from(dayChips).filter(c => c.classList.contains('on')).length;
+        const dh = parseFloat(el.value) || 0;
+        weeklyHours.value = (onCount * dh).toString();
+        localStorage.setItem('c_weeklyHours', weeklyHours.value);
+      }
+      updatePay();
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+  });
+  updateLabels();
+  updatePay();
+
+  // 계약서 <-> 출퇴근 시급/일정 양방향 연동
+  document.getElementById('syncToAttBtn').addEventListener('click', () => {
+    const w = hourlyWage.value || '13000';
+    const days = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day).join('·');
+    const wt = document.getElementById('workTime').value;
+    attWageInput.value = w;
+    attScheduleInput.value = `${days} ${wt} (토요일 사업주 요청 시 출근)`;
+    localStorage.setItem('att_wage', w);
+    localStorage.setItem('att_schedule', attScheduleInput.value);
+    renderRecords();
+    showToast('계약서 시급·일정을 출퇴근에 반영했어요');
+  });
+  document.getElementById('pullFromContractBtn').addEventListener('click', () => {
+    const w = hourlyWage.value || '13000';
+    const days = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day).join('·');
+    const wt = document.getElementById('workTime').value;
+    attWageInput.value = w;
+    attScheduleInput.value = `${days} ${wt} (토요일 사업주 요청 시 출근)`;
+    localStorage.setItem('att_wage', w);
+    localStorage.setItem('att_schedule', attScheduleInput.value);
+    renderRecords();
+    showToast('계약서 시급·일정을 불러왔어요');
+  });
+
+  function setupPad(canvasId, storageKey) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    function resize() {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const prev = localStorage.getItem(storageKey);
+      canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      ctx.strokeStyle = isDark ? '#F4F5F7' : '#111214';
+      if (prev) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = prev;
+      }
+    }
+    function point(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      drawing = true;
+      const p = point(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = point(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    function endDraw() {
+      if (!drawing) return;
+      drawing = false;
+      try {
+        localStorage.setItem(storageKey, canvas.toDataURL('image/png'));
+        updateSignStatus();
+      } catch (err) {}
+    }
+    canvas.addEventListener('pointerup', endDraw);
+    canvas.addEventListener('pointercancel', endDraw);
+    resize();
+    window.addEventListener('resize', resize);
+    return () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      localStorage.removeItem(storageKey);
+      updateSignStatus();
+    };
+  }
+
+  const clearOwner = setupPad('sigOwner', 'c_sig_owner');
+  const clearWorker = setupPad('sigWorker', 'c_sig_worker');
+  updateSignStatus();
+
+  document.querySelector('[data-clear="owner"]').addEventListener('click', () => { clearOwner(); showToast('사업주 서명 지움'); });
+  document.querySelector('[data-clear="worker"]').addEventListener('click', () => { clearWorker(); showToast('근로자 서명 지움'); });
+  document.getElementById('approveBtn').addEventListener('click', () => {
+    const next = localStorage.getItem('c_approved') === '1' ? '0' : '1';
+    localStorage.setItem('c_approved', next);
+    updateSignStatus();
+    showToast(next === '1' ? '최종 승인 완료!' : '승인 해제됨');
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split('');
+    const lines = [];
+    let line = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = line + words[i];
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function loadImg(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  document.getElementById('kakaoBtn').addEventListener('click', async () => {
+    inputs.forEach(el => localStorage.setItem(el.dataset.key, el.value));
+    const v = id => (document.getElementById(id).value || '').trim();
+    const days = Array.from(dayChips).filter(c => c.classList.contains('on')).map(c => c.dataset.day).join('·') || '미지정';
+    const wName = v('workerName') || '근로자';
+    const cDate = v('contractDate') || todayStr;
+
+    const sections = [
+      { title: '제1조 근로계약 당사자', lines: [
+        `[사용자] ${v('bizName')} (사업자번호 ${v('bizRegNo')}) / 대표 ${v('ownerName')}`,
+        `사업장 주소: ${v('bizAddr')} / 연락처: ${v('ownerPhone')}`,
+        `[근로자] ${v('workerName') || '________'} / 생년월일: ${v('workerBirth') || '________'}`,
+        `연락처: ${v('workerPhone') || '________'} / 주소: ${v('workerAddr') || '________'}`
+      ]},
+      { title: '제2조 계약 기간 및 수습', lines: [
+        `계약 구분: ${v('termType')} (${v('startDate') || '____-__-__'} ~ ${v('endDate') || '____-__-__'})`,
+        `수습기간: ${v('probation')}`
+      ]},
+      { title: '제3조 근무조건', lines: [
+        `근무요일: ${days} (매장 일요일 정기휴무)`,
+        `근무시간: ${v('workTime')} (2026-12-18 변경 적용) / 휴게시간: ${v('breakTime')}`,
+        `근로시간: 1일 ${v('dailyHours') || '0'}시간, 주 ${v('weeklyHours') || '0'}시간`
+      ]},
+      { title: '제4조 임금', lines: [
+        `시급: ${(parseInt(v('hourlyWage') || '0', 10)).toLocaleString('ko-KR')}원 (주급 ${weeklyPayCalc.textContent}, 월평균 ${monthlyPayCalc.textContent})`,
+        `주휴수당: 주 15시간 이상 개근 시 법정 지급 / 지급일: 매월 ${v('payDay') || '__'}일 (계좌이체)`
+      ]},
+      { title: '제5조~제7조 업무·위생·복무', lines: [
+        '1. 담당 업무: 홀 서빙·청소·주방 보조·식자재 정리 등 매장 운영 보조',
+        '2. 보건증: 입사 전 또는 입사 후 7일 이내 제출 및 갱신 / 위생·안전 수칙 준수',
+        '3. 퇴사 시 최소 14일(2주) 전 사전 통보, 유니폼·비품 반납 및 매장 비밀유지',
+        '4. 사회보험·근로소득세 관계 법령 적용, 2부 작성 후 각 1부 보관'
+      ]}
+    ];
+
+    const W = 1080, PAD = 64, innerW = W - PAD * 2;
+    const tmp = document.createElement('canvas');
+    const tctx = tmp.getContext('2d');
+    tctx.font = '24px Pretendard, system-ui, sans-serif';
+    let totalH = 190;
+    const prepared = sections.map(sec => {
+      const wrapped = [];
+      sec.lines.forEach(l => wrapLines(tctx, l, innerW).forEach(wl => wrapped.push(wl)));
+      totalH += 44 + wrapped.length * 34 + 22;
+      return { title: sec.title, lines: wrapped };
+    });
+    totalH += 300;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = totalH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, totalH);
+    ctx.fillStyle = '#111214'; ctx.font = 'bold 40px Pretendard, system-ui, sans-serif';
+    ctx.fillText('근로계약서', PAD, 84);
+    ctx.fillStyle = '#6B7078'; ctx.font = '24px Pretendard, system-ui, sans-serif';
+    ctx.fillText(`${v('bizName')} · 계약일 ${cDate}`, PAD, 126);
+
+    let y = 196;
+    prepared.forEach(sec => {
+      ctx.fillStyle = '#111214'; ctx.font = 'bold 26px Pretendard, system-ui, sans-serif';
+      ctx.fillText(sec.title, PAD, y); y += 38;
+      ctx.fillStyle = '#22252A'; ctx.font = '23px Pretendard, system-ui, sans-serif';
+      sec.lines.forEach(line => { ctx.fillText(line, PAD, y); y += 34; });
+      y += 22;
+    });
+
+    const boxW = (innerW - 24) / 2;
+    ctx.fillStyle = '#111214'; ctx.font = 'bold 24px Pretendard, system-ui, sans-serif';
+    ctx.fillText(`사업주: ${v('ownerName') || '________'}`, PAD, y);
+    ctx.fillText(`근로자: ${wName}`, PAD + boxW + 24, y);
+    y += 18;
+    ctx.fillStyle = '#F6F7F9';
+    ctx.fillRect(PAD, y, boxW, 130);
+    ctx.fillRect(PAD + boxW + 24, y, boxW, 130);
+    const [imgO, imgW] = await Promise.all([
+      loadImg(localStorage.getItem('c_sig_owner')),
+      loadImg(localStorage.getItem('c_sig_worker'))
+    ]);
+    if (imgO) ctx.drawImage(imgO, PAD + 10, y + 8, boxW - 20, 114);
+    if (imgW) ctx.drawImage(imgW, PAD + boxW + 34, y + 8, boxW - 20, 114);
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `근로계약서_${wName}_${cDate}.png`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showToast('공유 창에서 카카오톡을 선택하세요');
+  });
+
+  let resetArmed = false, resetTimer = null;
+  const resetBtn = document.getElementById('resetBtn');
+  resetBtn.addEventListener('click', () => {
+    if (!resetArmed) {
+      resetArmed = true; resetBtn.textContent = '한번 더';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { resetArmed = false; resetBtn.textContent = '초기화'; }, 2500);
+      return;
+    }
+    resetArmed = false; resetBtn.textContent = '초기화';
+    ['c_workerName', 'c_workerBirth', 'c_workerPhone', 'c_workerAddr', 'c_startDate', 'c_endDate', 'c_payDay'].forEach(k => localStorage.removeItem(k));
+    inputs.forEach(el => {
+      if (['c_workerName', 'c_workerBirth', 'c_workerPhone', 'c_workerAddr', 'c_startDate', 'c_endDate', 'c_payDay'].includes(el.dataset.key)) el.value = '';
+    });
+    clearOwner(); clearWorker(); localStorage.removeItem('c_approved');
+    updateLabels(); updateSignStatus();
+    showToast('새 계약서로 비웠어요');
+  });
+
+  if (role) {
+    showApp();
+  } else {
+    lockScreen.classList.remove('hidden');
+    appWrap.classList.add('hidden');
+  }
+})();
+</script>
+<script>
+(function () {
+  // 서비스 워커 등록 (오프라인에서도 열리도록)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  const installCard = document.getElementById('installCard');
+  const installHint = document.getElementById('installHint');
+  const installBtn = document.getElementById('installBtn');
+  const installDismissBtn = document.getElementById('installDismissBtn');
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  const isAndroid = /android/i.test(navigator.userAgent || '');
+  const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  let deferredPrompt = null;
+
+  function showInstallCard(kind) {
+    if (isStandalone) return;
+    if (kind === 'ios') {
+      installHint.textContent = '아이폰 사파리 하단의 공유(↑) 버튼을 누른 뒤 [홈 화면에 추가]를 선택하면 앱처럼 열 수 있어요.';
+      installBtn.classList.add('hidden');
+    } else if (deferredPrompt) {
+      installHint.textContent = '홈 화면에 추가하면 앱처럼 아이콘으로 바로 열 수 있어요.';
+      installBtn.classList.remove('hidden');
+    } else {
+      installHint.textContent = '브라우저 메뉴(⋮)에서 [홈 화면에 추가] 또는 [앱 설치]를 선택하면 앱처럼 열 수 있어요.';
+      installBtn.classList.add('hidden');
+    }
+    installCard.classList.remove('hidden');
+  }
+  function hideInstallCard() { installCard.classList.add('hidden'); }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (localStorage.getItem('pwa_install_dismissed') !== '1') showInstallCard('prompt');
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    hideInstallCard();
+    try {
+      localStorage.setItem('pwa_installed', '1');
+      localStorage.removeItem('pwa_install_dismissed');
+    } catch (e) {}
+  });
+
+  installBtn.addEventListener('click', async function () {
+    if (!deferredPrompt) { showInstallCard(isIOS ? 'ios' : 'generic'); return; }
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) {}
+    deferredPrompt = null;
+    hideInstallCard();
+  });
+  installDismissBtn.addEventListener('click', function () {
+    try { localStorage.setItem('pwa_install_dismissed', '1'); } catch (e) {}
+    hideInstallCard();
+  });
+  function openInstallHelp() {
+    try { localStorage.removeItem('pwa_install_dismissed'); } catch (e) {}
+    if (isIOS) showInstallCard('ios');
+    else if (deferredPrompt) showInstallCard('prompt');
+    else showInstallCard('generic');
+    installCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  document.getElementById('installHelpBtn').addEventListener('click', openInstallHelp);
+  document.getElementById('lockInstallBtn').addEventListener('click', openInstallHelp);
+
+  // 첫 방문: iOS 사파리는 안내를 바로, 안드로이드는 설치 배너가 뜨거나 잠시 후 일반 안내
+  if (!isStandalone && localStorage.getItem('pwa_install_dismissed') !== '1' && localStorage.getItem('pwa_installed') !== '1') {
+    if (isIOS) showInstallCard('ios');
+    else if (isAndroid) setTimeout(function () { if (!deferredPrompt) showInstallCard('generic'); }, 1200);
+  }
+})();
+</script>
+</body>
+</html>
