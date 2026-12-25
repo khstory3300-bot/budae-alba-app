@@ -265,6 +265,14 @@
   }
   .mini-btn.ok { background: var(--key); color: var(--on-key); }
   .mini-btn.no { color: var(--red); }
+  .mini-btn:disabled,
+  .mini-btn.ok:disabled,
+  .mini-btn.no:disabled {
+    background: rgba(120, 120, 128, 0.14);
+    color: var(--faint);
+    cursor: default;
+    opacity: 0.72;
+  }
   .btn {
     appearance: none;
     border: none;
@@ -1019,22 +1027,32 @@
         const btnReject = document.createElement('button');
         btnReject.type = 'button';
         btnReject.className = 'mini-btn no';
-        btnReject.textContent = '반려';
-        btnReject.addEventListener('click', () => {
-          const cur = getRecords();
-          const idx = cur.findIndex(x => x.id === r.id);
-          if (idx >= 0) { cur[idx].status = 'rejected'; saveRecords(cur); renderRecords(); }
-        });
+        if (r.status === 'rejected') {
+          btnReject.textContent = '반려됨';
+          btnReject.disabled = true;
+        } else {
+          btnReject.textContent = '반려';
+          btnReject.addEventListener('click', () => {
+            const cur = getRecords();
+            const idx = cur.findIndex(x => x.id === r.id);
+            if (idx >= 0) { cur[idx].status = 'rejected'; saveRecords(cur); renderRecords(); }
+          });
+        }
 
         const btnOk = document.createElement('button');
         btnOk.type = 'button';
         btnOk.className = 'mini-btn ok';
-        btnOk.textContent = '승인';
-        btnOk.addEventListener('click', () => {
-          const cur = getRecords();
-          const idx = cur.findIndex(x => x.id === r.id);
-          if (idx >= 0) { cur[idx].status = 'approved'; saveRecords(cur); renderRecords(); showToast('승인 완료'); }
-        });
+        if (r.status === 'approved') {
+          btnOk.textContent = '승인됨';
+          btnOk.disabled = true;
+        } else {
+          btnOk.textContent = '승인';
+          btnOk.addEventListener('click', () => {
+            const cur = getRecords();
+            const idx = cur.findIndex(x => x.id === r.id);
+            if (idx >= 0) { cur[idx].status = 'approved'; saveRecords(cur); renderRecords(); showToast('승인 완료'); }
+          });
+        }
 
         acts.appendChild(btnEdit);
         acts.appendChild(btnReject);
