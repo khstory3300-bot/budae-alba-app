@@ -992,7 +992,7 @@
         const btnEdit = document.createElement('button');
         btnEdit.type = 'button';
         btnEdit.className = 'mini-btn';
-        btnEdit.textContent = '시간 수정';
+        btnEdit.textContent = '날짜·시간 수정';
         btnEdit.addEventListener('click', () => {
           const existing = item.querySelector('.inline-edit');
           if (existing) { existing.remove(); return; }
@@ -1000,6 +1000,7 @@
           editBox.className = 'inline-edit';
           editBox.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;';
           editBox.innerHTML = `
+            <input type="date" value="${r.date}" style="min-height:38px;padding:6px 10px;border-radius:10px;border:none;background:var(--card);color:var(--text);font:inherit;font-size:14px;">
             <input type="time" value="${r.inTime}" style="min-height:38px;padding:6px 10px;border-radius:10px;border:none;background:var(--card);color:var(--text);font:inherit;font-size:14px;">
             <span style="color:var(--quiet);">~</span>
             <input type="time" value="${r.outTime}" style="min-height:38px;padding:6px 10px;border-radius:10px;border:none;background:var(--card);color:var(--text);font:inherit;font-size:14px;">
@@ -1007,15 +1008,18 @@
           `;
           const ins = editBox.querySelectorAll('input');
           editBox.querySelector('button').addEventListener('click', () => {
-            const newIn = ins[0].value;
-            const newOut = ins[1].value;
-            if (!newIn || !newOut) return;
+            const newDate = ins[0].value;
+            const newIn = ins[1].value;
+            const newOut = ins[2].value;
+            if (!newDate || !newIn || !newOut) return;
             const cur = getRecords();
             const idx = cur.findIndex(x => x.id === r.id);
             if (idx >= 0) {
+              cur[idx].date = newDate;
               cur[idx].inTime = newIn;
               cur[idx].outTime = newOut;
               cur[idx].status = 'pending';
+              cur.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.inTime || '').localeCompare(a.inTime || ''));
               saveRecords(cur);
               renderRecords();
               showToast('수정 후 승인대기로 변경됨');
